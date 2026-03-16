@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Full programmatic deployment:
 #   1. Create GitHub repo
-#   2. Push local code to it
-#   3. Register on Coolify + trigger deploy
+#   2. Add yeevubot as collaborator (read access)
+#   3. Push local code to it
+#   4. Register on Coolify + trigger deploy
 # Usage: source .env && ./deploy.sh
 
 set -euo pipefail
@@ -59,10 +60,29 @@ else
 fi
 
 # -------------------------------------------------------
-# STEP 2: Push local code to GitHub
+# STEP 2: Add yeevubot as collaborator with read access
+# -------------------------------------------------------
+BOT_USER="${BOT_USER:-yeevubot}"
+
+echo ""
+echo "==> [2/4] Adding $BOT_USER as collaborator on $REPO_NAME"
+
+COLLAB_RESPONSE=$(curl -s -X PUT "https://api.github.com/orgs/$GITHUB_USER/teams/bots/repos/$GITHUB_USER/$REPO_NAME" \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  -d "{\"permission\": \"pull\"}")
+
+if [[ -z "$COLLAB_RESPONSE" ]]; then
+  echo "    $BOT_USER added via bots team"
+else
+  echo "    Response: $COLLAB_RESPONSE"
+fi
+
+# -------------------------------------------------------
+# STEP 3: Push local code to GitHub
 # -------------------------------------------------------
 echo ""
-echo "==> [2/3] Pushing code to $REPO_URL"
+echo "==> [3/4] Pushing code to $REPO_URL"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -86,10 +106,10 @@ git -C "$SCRIPT_DIR" push -u origin "$GIT_BRANCH"
 echo "    Code pushed to $REPO_URL"
 
 # -------------------------------------------------------
-# STEP 3: Register on Coolify + trigger deploy
+# STEP 4: Register on Coolify + trigger deploy
 # -------------------------------------------------------
 echo ""
-echo "==> [3/3] Registering app on Coolify and triggering deploy"
+echo "==> [4/4] Registering app on Coolify and triggering deploy"
 
 RESPONSE=$(curl -s -X POST "$COOLIFY_URL/api/v1/applications/public" \
   -H "Authorization: Bearer $COOLIFY_TOKEN" \
