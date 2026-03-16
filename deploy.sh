@@ -12,8 +12,8 @@ COOLIFY_URL="${COOLIFY_URL:?COOLIFY_URL is required}"
 COOLIFY_TOKEN="${COOLIFY_TOKEN:?COOLIFY_TOKEN is required}"
 SERVER_UUID="${COOLIFY_SERVER_UUID:?COOLIFY_SERVER_UUID is required}"
 PROJECT_UUID="${COOLIFY_PROJECT_UUID:?COOLIFY_PROJECT_UUID is required}"
-GITHUB_TOKEN="${GITHUB_TOKEN:?GITHUB_TOKEN is required}"
-GITHUB_USER="${GITHUB_USER:?GITHUB_USER is required}"
+GITHUB_TOKEN="${GITHUB_TOKEN_ORG:?GITHUB_TOKEN_ORG is required}"
+GITHUB_USER="${GITHUB_USER_ORG:?GITHUB_USER_ORG is required}"
 
 # --- Optional ---
 APP_NAME="${APP_NAME:-coolify-test}"
@@ -29,7 +29,7 @@ REPO_URL="https://github.com/$GITHUB_USER/$REPO_NAME"
 # -------------------------------------------------------
 echo "==> [1/3] Creating GitHub repo: $REPO_URL"
 
-CREATE_REPO_RESPONSE=$(curl -s -X POST "https://api.github.com/user/repos" \
+CREATE_REPO_RESPONSE=$(curl -s -X POST "https://api.github.com/orgs/$GITHUB_USER/repos" \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Accept: application/vnd.github+json" \
   -d "{
@@ -74,9 +74,9 @@ fi
 
 # Set remote (replace if already exists)
 if git -C "$SCRIPT_DIR" remote get-url origin &>/dev/null; then
-  git -C "$SCRIPT_DIR" remote set-url origin "https://$GITHUB_TOKEN@github.com/$GITHUB_USER/$REPO_NAME.git"
+  git -C "$SCRIPT_DIR" remote set-url origin "git@github.com:$GITHUB_USER/$REPO_NAME.git"
 else
-  git -C "$SCRIPT_DIR" remote add origin "https://$GITHUB_TOKEN@github.com/$GITHUB_USER/$REPO_NAME.git"
+  git -C "$SCRIPT_DIR" remote add origin "git@github.com:$GITHUB_USER/$REPO_NAME.git"
 fi
 
 git -C "$SCRIPT_DIR" add .
