@@ -22,6 +22,10 @@ ENVIRONMENT="${ENVIRONMENT:-production}"
 GIT_BRANCH="${GIT_BRANCH:-main}"
 REPO_NAME="${REPO_NAME:-$APP_NAME}"
 REPO_PRIVATE="${REPO_PRIVATE:-false}"
+# Optional explicit domain. Use an https:// URL to have Coolify provision a
+# Let's Encrypt certificate (SSL). Leave empty to let Coolify auto-assign an
+# http:// sslip.io domain.
+APP_DOMAIN="${APP_DOMAIN:-}"
 
 REPO_URL="https://github.com/$GITHUB_USER/$REPO_NAME"
 
@@ -111,10 +115,18 @@ echo "    Code pushed to $REPO_URL"
 echo ""
 echo "==> [4/4] Registering app on Coolify and triggering deploy"
 
+# Include a domain only when APP_DOMAIN is set (https:// => SSL via Let's Encrypt)
+DOMAINS_FIELD=""
+if [[ -n "$APP_DOMAIN" ]]; then
+  DOMAINS_FIELD="\"domains\": \"$APP_DOMAIN\","
+  echo "    Using domain: $APP_DOMAIN"
+fi
+
 RESPONSE=$(curl -s -X POST "$COOLIFY_URL/api/v1/applications/public" \
   -H "Authorization: Bearer $COOLIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{
+    $DOMAINS_FIELD
     \"name\": \"$APP_NAME\",
     \"project_uuid\": \"$PROJECT_UUID\",
     \"server_uuid\": \"$SERVER_UUID\",
